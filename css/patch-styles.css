@@ -1,0 +1,52 @@
+.portfolio-item .caption .caption-content .employment-time {
+    font-size: smaller;
+}
+
+.portfolio-item .caption .caption-content {
+    margin-left: 2.5rem;
+    margin-right: 2.5rem;
+    margin-bottom: 5rem;
+}
+
+.portfolio-item .caption .caption-content > * {
+    padding: 0.5rem;
+}
+
+.callout.contact-section {
+    padding: 7.5rem 0;
+}
+
+.contact-section .social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    height: 4rem;
+    width: 4rem;
+    font-size: 1.5rem;
+    background-color: #1D809F;
+    transition: background-color 0.15s ease-in-out;
+    box-shadow: 0 3px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.contact-section .social-link:hover {
+    background-color: #155d74;
+    text-decoration: none;
+}
+
+h3 {
+    font-size:large;
+}
+
+.masthead {
+    background-image: url('../assets/img/headerbackground.jpg');
+}
+
+.masthead h1 {
+    color: white;
+}
+
+.contact-section {
+    background-image:url('../assets/img/contactbackground.jpg');
+    color:white;
+}

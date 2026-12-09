@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f2e8">
+  <title>Little Quail, Big Sky</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #293d37;
+      background: #e9f2e8;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background:
+        radial-gradient(ellipse at 12% 18%, #fff8df 0, transparent 34%),
+        radial-gradient(ellipse at 88% 82%, #cfe4d2 0, transparent 36%),
+        #e9f2e8;
+    }
+
+    .game-shell {
+      width: min(100%, 860px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: #718b69;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #354c3c;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+    }
+
+    .subtitle {
+      margin: 8px 0 21px;
+      color: #718078;
+      font-size: 0.96rem;
+    }
+
+    .game-frame {
+      position: relative;
+      overflow: hidden;
+      border: 7px solid #fffdf5;
+      border-radius: 22px;
+      background: #b8d9d4;
+      box-shadow: 0 18px 50px #47614b24, 0 3px 8px #47614b14;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 8 / 5;
+      touch-action: manipulation;
+    }
+
+    .scoreboard {
+      position: absolute;
+      z-index: 1;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .score-card {
+      min-width: 82px;
+      padding: 8px 13px 7px;
+      border: 1px solid #ffffff9c;
+      border-radius: 12px;
+      background: #fffdf0d9;
+      box-shadow: 0 3px 10px #344c3514;
+    }
+
+    .score-label {
+      display: block;
+      color: #7d8b72;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .score-value {
+      display: block;
+      margin-top: 1px;
+      color: #354c3c;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .shade {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: #293d3738;
+    }
+
+    .shade[hidden] { display: none; }
+
+    .dialog {
+      width: min(100%, 345px);
+      padding: 25px 24px 23px;
+      border: 1px solid #fff9;
+      border-radius: 20px;
+      background: #fffdf3f2;
+      box-shadow: 0 12px 35px #24372d30;
+      animation: pop-in 220ms ease-out both;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .dialog-mark {
+      margin: 0 0 4px;
+      color: #d17b45;
+      font-size: 1.65rem;
+    }
+
+    .dialog h2 {
+      margin: 0;
+      color: #354c3c;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.7rem;
+    }
+
+    .dialog p {
+      margin: 9px 0 17px;
+      color: #68786d;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .play-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 24px;
+      color: #fffdf3;
+      background: #648454;
+      box-shadow: 0 4px 0 #49673e;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    .play-button:hover { background: #557447; }
+    .play-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #49673e; }
+    .play-button:focus-visible { outline: 3px solid #d99055; outline-offset: 4px; }
+
+    .meadow-badge {
+      position: absolute;
+      top: 17px;
+      left: 16px;
+      padding: 7px 11px;
+      border: 1px solid #ffffff9c;
+      border-radius: 999px;
+      background: #fffdf0d9;
+      color: #536e4d;
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 3px 10px #344c3514;
+    }
+
+    .customize {
+      margin: 15px 0 0;
+    }
+
+    .customize-title {
+      margin: 0 0 8px;
+      color: #536e4d;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .color-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .color-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 6px 11px;
+      border: 1px solid #d5e0d1;
+      border-radius: 999px;
+      color: #526457;
+      background: #fffdf3b8;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+    }
+
+    .color-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #8fa783;
+    }
+
+    .color-button[aria-pressed="true"] {
+      border-color: #648454;
+      background: #fffdf3;
+      box-shadow: 0 0 0 2px #64845425;
+    }
+
+    .color-button:focus-visible {
+      outline: 3px solid #d99055;
+      outline-offset: 3px;
+    }
+
+    .color-button:disabled {
+      color: #9c9f91;
+      background: #e4e9dc;
+      cursor: not-allowed;
+    }
+
+    .swatch {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      border: 2px solid #fffdf3;
+      border-radius: 50%;
+      background: var(--swatch);
+      box-shadow: 0 0 0 1px #52645755;
+    }
+
+    .unlock-note {
+      margin: 7px 0 0;
+      color: #718078;
+      font-size: 0.75rem;
+    }
+
+    .help {
+      margin: 15px 0 0;
+      color: #718078;
+      font-size: 0.85rem;
+    }
+
+    .help strong { color: #536e4d; }
+
+    @media (max-width: 520px) {
+      body { padding: 20px 12px; }
+      .subtitle { margin-bottom: 16px; }
+      .game-frame { border-width: 5px; border-radius: 17px; }
+      .scoreboard { top: 10px; }
+      .score-card { min-width: 68px; padding: 6px 9px; }
+      .score-value { font-size: 1.1rem; }
+      .meadow-badge { top: 10px; left: 9px; padding: 6px 8px; font-size: 0.62rem; }
+      .dialog { padding: 20px 18px; }
+      .dialog h2 { font-size: 1.45rem; }
+      .dialog p { margin: 7px 0 13px; font-size: 0.84rem; }
+      .dialog-mark { font-size: 1.35rem; }
+      .color-options { gap: 6px; }
+      .color-button { min-height: 35px; padding: 5px 9px; font-size: 0.73rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <p class="eyebrow">A tiny bird with a big adventure</p>
+    <h1>Little Quail, Big Sky</h1>
+    <p class="subtitle">Guide your coturnix through the treetops; find a new meadow every 10 points.</p>
+
+    <section class="game-frame" aria-label="Quail flight game">
+      <canvas id="game" width="800" height="500" aria-label="Game scene. Tap, click, or press Space to flap."></canvas>
+      <div class="meadow-badge" id="meadow-name" aria-live="polite">Spring Meadow</div>
+      <div class="scoreboard" aria-label="Scores">
+        <div class="score-card"><span class="score-label">Score</span><span class="score-value" id="score">0</span></div>
+        <div class="score-card"><span class="score-label">Best</span><span class="score-value" id="best">0</span></div>
+      </div>
+      <div class="shade" id="overlay">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+          <div class="dialog-mark" aria-hidden="true">✦</div>
+          <h2 id="dialog-title">Ready to flutter?</h2>
+          <p id="dialog-copy">Flap between the trees and see how far your little quail can go.</p>
+          <button class="play-button" id="play" type="button">Start flapping</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="customize" aria-label="Quail colors">
+      <p class="customize-title">Choose your quail</p>
+      <div class="color-options">
+        <button class="color-button" type="button" data-color="classic" aria-label="Classic quail" aria-pressed="true"><span class="swatch" style="--swatch:#c98c55"></span>Classic</button>
+        <button class="color-button" type="button" data-color="cream" aria-label="Cream quail" aria-pressed="false"><span class="swatch" style="--swatch:#ead5a3"></span>Cream</button>
+        <button class="color-button" type="button" data-color="cinnamon" aria-label="Cinnamon quail" aria-pressed="false"><span class="swatch" style="--swatch:#a84f38"></span>Cinnamon</button>
+        <button class="color-button" id="gold-color" type="button" data-color="gold" aria-label="Gold quail, locked until you score 50 points" aria-pressed="false" disabled><span class="swatch" style="--swatch:#e6b83f"></span><span id="gold-label">Gold · 50</span></button>
+      </div>
+      <p class="unlock-note" id="color-note" aria-live="polite">Reach 50 points in one flight to unlock Gold.</p>
+    </section>
+    <p class="help"><strong>Tap, click, or press Space</strong> to flap · Dodge the trees!</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const title = document.getElementById("dialog-title");
+      const copy = document.getElementById("dialog-copy");
+      const playButton = document.getElementById("play");
+      const scoreDisplay = document.getElementById("score");
+      const bestDisplay = document.getElementById("best");
+      const meadowName = document.getElementById("meadow-name");
+      const colorNote = document.getElementById("color-note");
+      const goldButton = document.getElementById("gold-color");
+      const goldLabel = document.getElementById("gold-label");
+      const W = 800;
+      const H = 500;
+      const groundY = 466;
+      const bird = { x: 190, y: 245, velocity: 0, rotation: 0 };
+      const obstacles = [];
+      const clouds = [
+        { x: 95, y: 82, size: 1.05, speed: 10 },
+        { x: 385, y: 145, size: 0.72, speed: 6 },
+        { x: 670, y: 62, size: 0.9, speed: 8 }
+      ];
+      const gravity = 1450;
+      const flapPower = -445;
+      const obstacleWidth = 96;
+      const gapHeight = 172;
+      const colors = {
+        classic: { body: "#c98c55", belly: "#f3d9a1", wing: "#a96f43", wingLine: "#f0d09a", spots: "#68462f", head: "#d99a5c", crest: "#493b2c", tail: "#80563a", beak: "#e67d42" },
+        cream: { body: "#d8c49a", belly: "#fff0ce", wing: "#b79b70", wingLine: "#f5e5c4", spots: "#78644b", head: "#e7d2a7", crest: "#7b6146", tail: "#9b805b", beak: "#d98550" },
+        cinnamon: { body: "#a84f38", belly: "#f0c48c", wing: "#803b32", wingLine: "#e9b674", spots: "#63352d", head: "#c96b46", crest: "#63352d", tail: "#754034", beak: "#ee9950" },
+        gold: { body: "#e6b83f", belly: "#fff0a6", wing: "#c99016", wingLine: "#fff0a6", spots: "#815b13", head: "#f2cf53", crest: "#a46d13", tail: "#cf941d", beak: "#e58b39" }
+      };
+      const meadows = [
+        { name: "Spring Meadow", sky: ["#a9d6d3", "#dce9c9", "#f5dfa4"], sun: "#fff2be", far: "#a9c7a8", near: "#86ad83", dirt: "#d6c17e", grass: "#719454", groundMarks: "#8baa61", soilMarks: "#b49b5c", trunk: "#79583c", leaves: ["#547c49", "#719653", "#88a95d"] },
+        { name: "Golden Hour", sky: ["#e6aa86", "#f3c68d", "#f4dfa1"], sun: "#fff0bd", far: "#c4a06d", near: "#a98252", dirt: "#d8b576", grass: "#987846", groundMarks: "#bd9656", soilMarks: "#aa8150", trunk: "#71503b", leaves: ["#7c693d", "#9d8044", "#b1944f"] },
+        { name: "Bluebell Dusk", sky: ["#7286aa", "#a9b5c5", "#e7c7ae"], sun: "#f5e4bd", far: "#8995a0", near: "#6d7f78", dirt: "#b9a17c", grass: "#586e58", groundMarks: "#72895d", soilMarks: "#9b856d", trunk: "#5b5149", leaves: ["#526c68", "#668677", "#829681"] },
+        { name: "Autumn Grove", sky: ["#bf9578", "#e1b58b", "#f1d49b"], sun: "#ffebba", far: "#b58b65", near: "#8d7250", dirt: "#c5a36d", grass: "#756d42", groundMarks: "#9b874b", soilMarks: "#a58453", trunk: "#684936", leaves: ["#8b583a", "#b26b3c", "#c48a45"] }
+      ];
+      let state = "ready";
+      let score = 0;
+      let best = Number(localStorage.getItem("littleQuailBest") || 0);
+      let goldUnlocked = localStorage.getItem("littleQuailGoldUnlocked") === "true" || best >= 50;
+      let selectedColor = localStorage.getItem("littleQuailColor") || "classic";
+      let elapsed = 0;
+      let spawnTimer = 0;
+      let lastTime = 0;
+      let groundOffset = 0;
+
+      if (!colors[selectedColor] || (selectedColor === "gold" && !goldUnlocked)) selectedColor = "classic";
+      bestDisplay.textContent = best;
+      updateColorButtons();
+      updateMeadowName();
+
+      function fitCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.round(rect.width * ratio);
+        canvas.height = Math.round(rect.height * ratio);
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+        draw();
+      }
+
+      function currentMeadow() {
+        return meadows[Math.floor(score / 10) % meadows.length];
+      }
+
+      function updateMeadowName() {
+        meadowName.textContent = currentMeadow().name;
+      }
+
+      function updateColorButtons() {
+        document.querySelectorAll(".color-button").forEach(button => {
+          const color = button.dataset.color;
+          button.setAttribute("aria-pressed", String(color === selectedColor));
+          if (color === "gold") {
+            button.disabled = !goldUnlocked;
+            button.setAttribute("aria-label", goldUnlocked ? "Gold quail" : "Gold quail, locked until you score 50 points");
+          }
+        });
+        goldLabel.textContent = goldUnlocked ? "Gold" : "Gold · 50";
+        colorNote.textContent = goldUnlocked
+          ? "Gold quail unlocked! Tap to try it."
+          : "Reach 50 points in one flight to unlock Gold.";
+      }
+
+      function roundedRect(x, y, width, height, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        ctx.fill();
+      }
+
+      function drawCloud(x, y, scale) {
+        ctx.fillStyle = "#fffdf1b8";
+        ctx.beginPath();
+        ctx.ellipse(x, y, 34 * scale, 12 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x - 15 * scale, y - 5 * scale, 16 * scale, 13 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 3 * scale, y - 10 * scale, 19 * scale, 17 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 21 * scale, y - 4 * scale, 15 * scale, 12 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawBackground() {
+        const meadow = currentMeadow();
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, meadow.sky[0]);
+        sky.addColorStop(0.69, meadow.sky[1]);
+        sky.addColorStop(1, meadow.sky[2]);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = meadow.sun;
+        ctx.beginPath();
+        ctx.arc(654, 100, meadow.name === "Golden Hour" ? 43 : 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (meadow.name === "Bluebell Dusk") {
+          ctx.fillStyle = "#fff8dfc9";
+          [[95, 55], [245, 108], [496, 49], [736, 154], [570, 185], [318, 64]].forEach(([x, y]) => {
+            ctx.beginPath();
+            ctx.arc(x, y, 2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        clouds.forEach(cloud => drawCloud(cloud.x, cloud.y, cloud.size));
+
+        ctx.fillStyle = meadow.far;
+        ctx.beginPath();
+        ctx.moveTo(0, 300);
+        ctx.quadraticCurveTo(170, 230, 325, 296);
+        ctx.quadraticCurveTo(485, 350, 640, 275);
+        ctx.quadraticCurveTo(740, 235, 800, 280);
+        ctx.lineTo(800, groundY);
+        ctx.lineTo(0, groundY);
+        ctx.fill();
+
+        ctx.fillStyle = meadow.near;
+        ctx.beginPath();
+        ctx.moveTo(0, 350);
+        ctx.quadraticCurveTo(210, 302, 405, 354);
+        ctx.quadraticCurveTo(620, 406, 800, 330);
+        ctx.lineTo(800, groundY);
+        ctx.lineTo(0, groundY);
+        ctx.fill();
+
+        if (meadow.name === "Spring Meadow" || meadow.name === "Autumn Grove") {
+          const accents = meadow.name === "Spring Meadow"
+            ? ["#f5e6a7", "#f4f0db", "#df9c88"]
+            : ["#bd683d", "#e1ad4e", "#8f603f"];
+          [54, 122, 205, 292, 374, 482, 568, 654, 741].forEach((x, index) => {
+            const y = [421, 405, 433, 397, 425, 410, 434, 399, 421][index];
+            ctx.fillStyle = accents[index % accents.length];
+            ctx.beginPath();
+            ctx.ellipse(x, y, 4, meadow.name === "Spring Meadow" ? 3 : 5, index * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }
+
+      function drawTree(x, edgeY, fromTop) {
+        const meadow = currentMeadow();
+        const centerX = x + obstacleWidth / 2;
+        const crownY = edgeY + (fromTop ? -18 : 18);
+        const trunkStart = fromTop ? 0 : crownY;
+        const trunkHeight = fromTop ? crownY : groundY - crownY;
+
+        ctx.fillStyle = meadow.trunk;
+        ctx.fillRect(centerX - 8, trunkStart, 16, trunkHeight);
+        ctx.strokeStyle = meadow.trunk;
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(centerX, crownY + (fromTop ? 16 : -16));
+        ctx.lineTo(x + 17, crownY);
+        ctx.moveTo(centerX, crownY + (fromTop ? 13 : -13));
+        ctx.lineTo(x + obstacleWidth - 17, crownY);
+        ctx.stroke();
+
+        const [darkLeaves, midLeaves, lightLeaves] = meadow.leaves;
+        ctx.fillStyle = darkLeaves;
+        ctx.beginPath();
+        ctx.ellipse(centerX, crownY + 2, 45, 37, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 20, crownY + (fromTop ? 7 : -7), 27, 27, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(x + obstacleWidth - 20, crownY + (fromTop ? 7 : -7), 27, 27, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = midLeaves;
+        ctx.beginPath();
+        ctx.ellipse(centerX, crownY - 5, 31, 28, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 24, crownY + (fromTop ? -8 : 8), 18, 19, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(x + obstacleWidth - 24, crownY + (fromTop ? -8 : 8), 18, 19, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = lightLeaves;
+        ctx.beginPath();
+        ctx.arc(centerX - 8, crownY - 17, 7, 0, Math.PI * 2);
+        ctx.arc(centerX + 15, crownY + 2, 5, 0, Math.PI * 2);
+        ctx.arc(centerX - 23, crownY + (fromTop ? 5 : -5), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawObstacle(obstacle) {
+        const topHeight = obstacle.gapY - gapHeight / 2;
+        const bottomY = obstacle.gapY + gapHeight / 2;
+        drawTree(obstacle.x, topHeight, true);
+        drawTree(obstacle.x, bottomY, false);
+      }
+
+      function drawBird() {
+        const plumage = colors[selectedColor];
+        const bob = state === "ready" ? Math.sin(elapsed * 3) * 5 : 0;
+        const flap = state === "running" ? Math.sin(elapsed * 22) * 0.24 : Math.sin(elapsed * 5) * 0.16;
+        ctx.save();
+        ctx.translate(bird.x, bird.y + bob);
+        ctx.rotate(bird.rotation);
+
+        ctx.fillStyle = plumage.tail;
+        ctx.beginPath();
+        ctx.moveTo(-20, -8);
+        ctx.quadraticCurveTo(-32, -19, -34, -9);
+        ctx.quadraticCurveTo(-31, 1, -19, 3);
+        ctx.fill();
+
+        ctx.fillStyle = plumage.body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 25, 18, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = plumage.belly;
+        ctx.beginPath();
+        ctx.ellipse(5, 7, 17, 9, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(-4, 2);
+        ctx.rotate(flap);
+        ctx.fillStyle = plumage.wing;
+        ctx.beginPath();
+        ctx.ellipse(-1, 0, 15, 8, -0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = plumage.wingLine;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-10, -1);
+        ctx.quadraticCurveTo(-3, 3, 6, 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = plumage.spots;
+        [[-10, -5], [0, -9], [9, -4], [-4, 6], [8, 8], [17, 2]].forEach(([x, y]) => {
+          ctx.beginPath();
+          ctx.ellipse(x, y, 2.2, 1.5, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = plumage.head;
+        ctx.beginPath();
+        ctx.arc(17, -11, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = plumage.crest;
+        ctx.beginPath();
+        ctx.moveTo(11, -21);
+        ctx.quadraticCurveTo(7, -34, 17, -28);
+        ctx.quadraticCurveTo(20, -34, 22, -24);
+        ctx.quadraticCurveTo(30, -30, 27, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fff8e6";
+        ctx.beginPath();
+        ctx.arc(21, -13, 4.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#342d25";
+        ctx.beginPath();
+        ctx.arc(22.5, -13, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = plumage.beak;
+        ctx.beginPath();
+        ctx.moveTo(27, -9);
+        ctx.lineTo(39, -5);
+        ctx.lineTo(27, -2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawGround() {
+        const meadow = currentMeadow();
+        ctx.fillStyle = meadow.dirt;
+        ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.fillStyle = meadow.grass;
+        ctx.fillRect(0, groundY, W, 9);
+        ctx.fillStyle = meadow.groundMarks;
+        for (let x = -24 + (groundOffset % 32); x < W; x += 32) {
+          ctx.beginPath();
+          ctx.ellipse(x, groundY + 15, 10, 3, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = meadow.soilMarks;
+        ctx.lineWidth = 2;
+        for (let x = -30 + (groundOffset % 55); x < W; x += 55) {
+          ctx.beginPath();
+          ctx.moveTo(x, groundY + 25);
+          ctx.lineTo(x + 13, groundY + 25);
+          ctx.stroke();
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        drawBackground();
+        obstacles.forEach(drawObstacle);
+        drawGround();
+        drawBird();
+      }
+
+      function reset() {
+        score = 0;
+        scoreDisplay.textContent = "0";
+        updateMeadowName();
+        bird.y = 245;
+        bird.velocity = 0;
+        bird.rotation = 0;
+        obstacles.length = 0;
+        obstacles.push({ x: 590, gapY: 235, scored: false });
+        spawnTimer = 0.7;
+        elapsed = 0;
+      }
+
+      function startGame() {
+        reset();
+        state = "running";
+        overlay.hidden = true;
+        flap();
+      }
+
+      function flap() {
+        if (state !== "running") return;
+        bird.velocity = flapPower;
+      }
+
+      function endGame() {
+        state = "over";
+        if (score > best) {
+          best = score;
+          bestDisplay.textContent = best;
+          localStorage.setItem("littleQuailBest", String(best));
+        }
+        title.textContent = score > 0 ? "Lovely flying!" : "Whoops, little quail!";
+        copy.textContent = `You flew past ${score} ${score === 1 ? "tree" : "trees"}. Ready for another flight?`;
+        playButton.textContent = "Fly again";
+        overlay.hidden = false;
+        playButton.focus();
+      }
+
+      function overlapsRect(cx, cy, radius, x, y, width, height) {
+        const nearX = Math.max(x, Math.min(cx, x + width));
+        const nearY = Math.max(y, Math.min(cy, y + height));
+        const dx = cx - nearX;
+        const dy = cy - nearY;
+        return dx * dx + dy * dy < radius * radius;
+      }
+
+      function update(dt) {
+        elapsed += dt;
+        clouds.forEach(cloud => {
+          cloud.x -= cloud.speed * dt;
+          if (cloud.x < -70) cloud.x = W + 50;
+        });
+
+        if (state !== "running") return;
+
+        const speed = 205 + Math.min(score * 3, 70);
+        bird.velocity += gravity * dt;
+        bird.y += bird.velocity * dt;
+        bird.rotation = Math.min(0.9, Math.max(-0.55, bird.velocity / 700));
+        groundOffset += speed * dt;
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          obstacles.push({ x: W + 10, gapY: 155 + Math.random() * 185, scored: false });
+          spawnTimer = 1.65;
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obstacle = obstacles[i];
+          obstacle.x -= speed * dt;
+          if (!obstacle.scored && obstacle.x + obstacleWidth + 8 < bird.x) {
+            obstacle.scored = true;
+            score += 1;
+            scoreDisplay.textContent = score;
+            updateMeadowName();
+            if (score >= 50 && !goldUnlocked) {
+              goldUnlocked = true;
+              localStorage.setItem("littleQuailGoldUnlocked", "true");
+              updateColorButtons();
+            }
+          }
+          if (obstacle.x + obstacleWidth < -5) obstacles.splice(i, 1);
+
+          const topHeight = obstacle.gapY - gapHeight / 2;
+          const bottomY = obstacle.gapY + gapHeight / 2;
+          if (
+            overlapsRect(bird.x, bird.y, 13, obstacle.x - 8, 0, obstacleWidth + 16, topHeight + 27) ||
+            overlapsRect(bird.x, bird.y, 13, obstacle.x - 8, bottomY - 27, obstacleWidth + 16, groundY - bottomY + 27) ||
+            bird.y - 13 < 0 ||
+            bird.y + 13 > groundY
+          ) {
+            endGame();
+            break;
+          }
+        }
+      }
+
+      function frame(now) {
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.04) : 0;
+        lastTime = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      playButton.addEventListener("click", startGame);
+      document.querySelectorAll(".color-button").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedColor = button.dataset.color;
+          localStorage.setItem("littleQuailColor", selectedColor);
+          updateColorButtons();
+          draw();
+        });
+      });
+      canvas.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        if (state === "running") flap();
+        else if (state === "ready") startGame();
+      });
+      window.addEventListener("keydown", event => {
+        if (event.code !== "Space" && event.code !== "ArrowUp") return;
+        event.preventDefault();
+        if (state === "running") flap();
+        else startGame();
+      });
+      window.addEventListener("resize", fitCanvas);
+
+      fitCanvas();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
